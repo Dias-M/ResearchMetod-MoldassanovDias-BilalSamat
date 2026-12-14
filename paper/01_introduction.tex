@@ -1,0 +1,32 @@
+\section{Introduction}
+\label{sec:intro}
+
+Phishing remains one of the most costly forms of cybercrime: the FBI Internet Crime Complaint Center (IC3) 2024 Annual Report puts total reported losses at USD~16.6 billion~\cite{fbi_ic3_2024}, and industry summaries place account-takeover, phishing and fraud losses at USD~20.9 billion~\cite{thies_fbi_2026}. Mail gateways answer this threat with content detectors that score the text of an e-mail and block it above a threshold. Recent work uses classical models, transformers and LLMs for this task~\cite{koide_chatspamdetector_2024,uddin_explainable_2024,thapa_phishing_2025,kuikel_evaluating_2025,ganiuly_trustworthiness_2025}.
+
+The same LLMs help attackers. Heiding et~al.\ show that LLMs can write convincing phishing messages~\cite{heiding_devising_2023} and can run fully automated spear-phishing campaigns that were validated on human subjects~\cite{heiding_evaluating_2024}. An attacker who already owns a working phishing text can therefore ask an LLM for a new wording in seconds, at no cost per variant. A detector that has learned the surface wording of known campaigns may miss such variants.
+
+Among the studies we reviewed, the detection papers report detection quality on fixed test sets, while the attack papers measure human victims or the quality of the generated text. We did not find in this set a paired measurement of how much the recall of a detector falls when the \emph{same} phishing e-mails are rewritten, with the decision threshold held fixed. This is the gap that our study addresses.
+
+We therefore run a controlled paired experiment. Each phishing e-mail is scored in its original and paraphrased form by the same detector, and the threshold is chosen once on original validation data so that only the phishing text differs between the two conditions (Section~\ref{sec:method}).
+
+\subsection{Research Questions and Contributions}
+\label{sec:intro:rq}
+
+Our questions are:
+\begin{description}
+  \item[RQ1] Does LLM paraphrasing of phishing e-mails lower the recall of a text-based detector at a fixed false-positive rate?
+  \item[RQ2] Does the size of the paraphrasing effect depend on e-mail length?
+  \item[RQ3] Does training on paraphrased e-mails (data augmentation) change the detector's robustness to paraphrasing?
+\end{description}
+This paper answers RQ1 and reports the effect at two operating points. RQ2 and RQ3 need, respectively, a larger paired set and a re-trained detector, and are left to future work (Section~\ref{sec:discussion}).
+
+The contributions of this paper are:
+\begin{itemize}
+  \item a paired evaluation protocol with a threshold fixed on original validation data, so that a change in recall can only come from the rewritten text;
+  \item a reproducible pipeline from public corpora to figures, with a fixed split, the exact paraphrase-generation settings (Section~\ref{sec:method:pipeline}) and all result tables and the 97 paraphrased texts in a public repository;
+  \item an empirical answer for a TF-IDF and logistic-regression detector: recall at FPR~1\% is unchanged, but at the stricter FPR~0.1\% paraphrasing lowers recall by about two percentage points, so the effect is real and depends on the operating point;
+  \item a quantified explanation of why the effect is small at FPR~1\%: a location-shift model of the score (empirical form exact, Gaussian form within 1.2 percentage points) together with an era classifier that separates the two corpora as well as the detector itself, which exposes a ceiling effect;
+  \item a validation of the paraphrases themselves (lexical overlap and semantic similarity), which the quality filter alone did not provide.
+\end{itemize}
+
+The rest of the paper is organised as follows. Section~\ref{sec:method} describes the data, the detector, the paraphrasing and the statistics. Results and discussion follow in Sections~\ref{sec:results} and~\ref{sec:discussion}.
