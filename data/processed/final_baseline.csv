@@ -1,0 +1,7 @@
+quantity,value
+n_pairs,97
+threshold_fpr1,-1.6703
+recall_orig,0.9794
+recall_para,0.9794
+delta_mean,-0.5297
+median_margin,4.2662
