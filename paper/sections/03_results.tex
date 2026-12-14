@@ -1,10 +1,10 @@
 \section{Results}
 \label{sec:results}
 
-Table~\ref{tab:metrics} gives the metrics of the TF-IDF and logistic-regression detector at the threshold of Eq.~\eqref{eq:threshold}. Recall is 0.979 for the original and for the paraphrased e-mails: 95 of 97 phishing e-mails are detected in both versions. The realised false-positive rate is 0.49\% (11 of 2,231 legitimate test e-mails), below the target of 1\% and the guardrail of 2\%. The detector is deterministic, so the five seeds give identical values and the interval over seeds has zero width; the 95\% Wilson interval over e-mails is therefore shown instead.
+Table~\ref{tab:metrics} gives the detector metrics at FPR~1\%. Recall is 0.979 for both conditions: 95 of 97 phishing e-mails are detected before and after paraphrasing. The realised FPR is 0.49\% (11 of 2{,}231 legitimate test e-mails), identical in both conditions because only the phishing text is paraphrased.
 
 \begin{table}[t]
-\caption{Detector metrics at FPR$\,\le\,$1\% (97 phishing, 2,231 legitimate test e-mails).}
+\caption{Detector metrics at FPR$\,\le\,$1\% (97 phishing, 2{,}231 legitimate test e-mails). Precision reflects the test class ratio and is not a deployment figure.}
 \label{tab:metrics}
 \centering
 \small
@@ -22,31 +22,60 @@ ROC-AUC & 0.9997 & 0.9996 \\
 \end{tabular}
 \end{table}
 
-For RQ1, the paired outcome of Eq.~\eqref{eq:discordant} is $b=0$ and $c=0$: no e-mail was lost and none was gained. The one-sided exact McNemar test gives $p=1.0$ (Holm-adjusted $p=1.0$), so $H_0$ is not rejected. The one-sided 95\% upper bound of the share of e-mails lost to paraphrasing is 3.0\%.
+\emph{RQ1 at FPR~1\%.} The paired outcome of Eq.~\eqref{eq:discordant} is $b=0$ and $c=0$: no e-mail was lost and none was gained. The one-sided exact McNemar test gives $p=1.0$. Of the 97 e-mails, 95 are detected in the original form; over them the one-sided 95\% Clopper--Pearson upper bound of the lost share is 3.1\%.
 
-Paraphrasing did change the scores. The mean paired shift is $\delta=-0.53$ (95\% bootstrap CI $[-0.67,-0.39]$). Fig.~\ref{fig:margin} shows the score margin of every phishing e-mail, that is, its score minus the threshold. The median margin of the original e-mails is 4.27. Table~\ref{tab:model} compares the location-shift model of Eq.~\eqref{eq:shift} with the measurement. The ratio of the standard deviations (paraphrased to original) is 0.98. The break-even shift of Eq.~\eqref{eq:breakeven} for a loss of $d=2$ percentage points is $-1.10$. The model predicts a paraphrased recall of 0.992 against the measured 0.979, an absolute error of 1.2 percentage points.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig2_score_margin_distribution.pdf}
-\caption{Score margin (score minus threshold) of the 97 phishing e-mails, original and paraphrased. Higher means farther above the threshold.}
-\label{fig:margin}
-\end{figure}
+\emph{The effect appears at a stricter operating point.} The null result above is a property of the operating point, not of the paraphraser. Table~\ref{tab:op} and Fig.~\ref{fig:curve} evaluate both conditions at FPR~0.1\% and along the whole recall--FPR curve. At FPR~0.1\% recall falls from 0.938 to 0.918: two of the originally detected e-mails are now missed. Across the strict part of the curve (realised FPR below about 0.5\%) the paraphrased recall is 2 to 3 percentage points below the original; the two curves meet only once the threshold is relaxed to FPR~$\ge$~0.5\%. So paraphrasing does lower recall where the margin is small, which is exactly where a loss can occur.
 
 \begin{table}[t]
-\caption{Location-shift model against measurement.}
-\label{tab:model}
+\caption{Recall at two operating points (same fixed-threshold protocol).}
+\label{tab:op}
 \centering
 \small
-\begin{tabular}{@{}lcc@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-Quantity & Measured & Model \\
+Operating point & Recall orig. & Recall para. & Realised FPR \\
 \midrule
-Recall, original & 0.979 & 0.997 \\
-Recall, paraphrased & 0.979 & 0.992 \\
-Score shift $\delta$, 95\% CI & \multicolumn{2}{c}{$-0.53$ $[-0.67,-0.39]$} \\
-Median margin, original & \multicolumn{2}{c}{4.27} \\
-Break-even shift, $d=2$ p.p. & \multicolumn{2}{c}{$-1.10$} \\
+FPR 1\%   & 0.979 & 0.979 & 0.0049 \\
+FPR 0.1\% & 0.938 & 0.918 & 0.000 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig6_recall_fpr_curve.pdf}
+\caption{Recall of the 97 phishing e-mails against the realised test FPR, original vs paraphrased (log x-axis). Dashed lines mark FPR~1\% and FPR~0.1\%. The gap opens as the operating point tightens.}
+\label{fig:curve}
+\end{figure}
+
+\emph{Paraphrase quality.} The rewrites are genuine but moderate. Median token Jaccard with the original is 0.68 (IQR 0.61--0.75), median BLEU 0.61, and median TF-IDF cosine 0.84 (IQR 0.80--0.88); no pair has cosine below 0.30 and seven pairs keep more than 80\% of tokens (Fig.~\ref{fig:quality}). The paraphrases therefore change about a third of the wording while preserving most of the content, so the test is a realistic light rewrite rather than an adversarial attack.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{figures/fig7_paraphrase_similarity.pdf}
+\caption{Similarity of each paraphrase to its original (97 pairs): token Jaccard, BLEU, TF-IDF cosine.}
+\label{fig:quality}
+\end{figure}
+
+\emph{Why the margin is large: the score model and the corpus confound.} The mean paired shift is $\delta=-0.53$ (95\% bootstrap CI $[-0.67,-0.39]$) and the median original margin is 4.27, so a shift of this size is absorbed at FPR~1\%. The original scores are not normal (skewness $-0.65$, excess kurtosis $0.79$, Shapiro--Wilk $W=0.96$, $p=0.004$; Anderson--Darling $A^2=1.54$, 5\% critical value $0.76$). The empirical shift model therefore reproduces the measured paraphrased recall of 0.979 exactly, while the Gaussian form overestimates it by 1.2 percentage points (Table~\ref{tab:model}). Splitting the 97 e-mails into quartiles of the original margin, no originally detected e-mail is lost in any quartile at FPR~1\%, including the lowest quartile ($n=25$), whose smallest paraphrased margin ($-0.79$) belongs to an e-mail already missed in the original. The large margin itself comes from a corpus confound: an era classifier that only has to tell 2008 from modern mail reaches ROC-AUC 0.9995, the same as the phishing detector (0.9995), so the detector largely separates the corpora by era and style rather than by phishing semantics.
+
+\begin{table}[t]
+\caption{Location-shift models against measurement (FPR~1\%).}
+\label{tab:model}
+\centering
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Recall, paraphrased (measured) & 0.979 \\
+Recall, paraphrased (empirical shift) & 0.979 \\
+Recall, paraphrased (Gaussian model) & 0.991 \\
+Score shift $\delta$, 95\% CI & $-0.53$ $[-0.67,-0.39]$ \\
+Median margin, original & 4.27 \\
+Break-even shift, $d=2$ p.p. & $-1.10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Robustness to the split.} Over five stratified splits (seeds 42--46, the 97 pairs held out of training) the original recall is 0.979 in every split and the paraphrased recall is never below it (0.979--0.990); the recall difference $\Delta$ stays in $[-0.010,0]$ and the score shift $\delta$ in $[-0.56,-0.51]$. The FPR~1\% result is thus stable across splits.

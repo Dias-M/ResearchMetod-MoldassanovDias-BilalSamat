@@ -23,6 +23,7 @@
   title = {Understanding the Efficacy of Phishing Training in Practice},
   author = {Ho, Grant and Mirian, Ariana and Luo, Elisa and Tong, Khang and Lee, Euyhyun and Liu, Lin and Longhurst, Christopher A. and Dameff, Christian and Savage, Stefan and Voelker, Geoffrey M.},
   year = {2025},
+  note = {IEEE Symposium on Security and Privacy (S\&P) 2025},
   url = {https://sysnet.ucsd.edu/~voelker/pubs/phishtrain-oakland25.pdf}
 }
 
@@ -79,6 +80,7 @@
 @inproceedings{thapa_phishing_2025,
   title = {Phishing Detection in the Gen-{AI} Era: Quantized {LLMs} vs Classical Models},
   author = {Thapa, Jikesh and Chahal, Gurrehmat and Gabreanu, Serban Voinea and Otoum, Yazan},
+  booktitle = {Proc. IEEE SNPD},
   year = {2025},
   doi = {10.1109/SNPD65828.2025.11253009},
   eprint = {2507.07406},
@@ -128,6 +130,17 @@
   url = {https://periodicos.unb.br/index.php/RDET/article/view/50740}
 }
 
+% m8: primary IC3 source (cite this alongside / instead of the vendor blog).
+% TODO(authors): confirm the exact report year and URL on ic3.gov before submission.
+@misc{fbi_ic3_2024,
+  title        = {Internet Crime Report 2024},
+  author       = {{Federal Bureau of Investigation, Internet Crime Complaint Center (IC3)}},
+  year         = {2025},
+  howpublished = {U.S. Federal Bureau of Investigation},
+  url          = {https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf},
+  urldate      = {2026-12-14}
+}
+
 @misc{thies_fbi_2026,
   title = {{FBI} {IC3} Report: Losses Hit \$20.9 Billion Due to {ATO}, Phishing, Fraud},
   author = {Thies, Becca},
@@ -147,9 +160,20 @@
   url          = {https://github.com/rf-peixoto/phishing_pot}
 }
 
+% m10: original CEAS 2008 corpus, cited alongside the GitHub mirror used.
+@misc{ceas2008,
+  title        = {{CEAS} 2008 Live Spam Challenge Laboratory Corpus},
+  author       = {{Conference on Email and Anti-Spam (CEAS)}},
+  year         = {2008},
+  howpublished = {Live Spam Challenge, CEAS 2008},
+  note         = {Original source corpus for the CEAS-08 e-mails}
+}
+
 @misc{php4life_phishing_dataset,
-  title        = {Phishing e-mail dataset (file \texttt{CEAS\_08.csv}, CEAS 2008 e-mail corpus)},
+  title        = {Phishing e-mail dataset (file \texttt{CEAS\_08.csv}, mirror of the CEAS 2008 e-mail corpus)},
   author       = {{PHP4Life}},
+  year         = {2023},
   howpublished = {GitHub repository},
-  url          = {https://github.com/PHP4Life/phishing-email-dataset}
+  url          = {https://github.com/PHP4Life/phishing-email-dataset},
+  urldate      = {2026-12-14}
 }

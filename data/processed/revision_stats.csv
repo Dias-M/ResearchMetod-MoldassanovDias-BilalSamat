@@ -1,0 +1,28 @@
+quantity,value
+n_pairs,97
+threshold,-1.685053
+delta_mean,-0.5298
+recall_orig_measured,0.9794
+recall_para_measured,0.9794
+--- normality (original scores) ---,
+skewness,-0.648
+excess_kurtosis,0.773
+shapiro_W,0.9591
+shapiro_p,0.0041
+anderson_stat,1.517
+anderson_crit_5pct,0.746
+--- shift models ---,
+recall_para_empirical_shift,0.9794
+recall_orig_gaussian,0.9971
+recall_para_gaussian,0.9916
+abs_error_pp_gaussian,1.22
+abs_error_pp_empirical,0.0
+--- margin quartiles (M1b) ---,label|n|lost|min_para_margin
+Q1 (lowest),25|0|-0.773
+Q2,24|0|0.86
+Q3,24|0|2.738
+Q4 (highest),24|0|3.683
+--- lost-share bound (m11) ---,
+n_detected_in_original,95
+cp_upper95_over_detected,3.1
+cp_upper95_over_all97,3.04
