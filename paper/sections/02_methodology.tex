@@ -3,7 +3,7 @@
 
 \subsection{Data}
 \label{sec:method:data}
-Phishing e-mails come from Phishing Pot~\cite{peixoto_phishing_pot_2026}, a public collection of real e-mails gathered by honeypots. Legitimate e-mails (label~0) come from the CEAS-08 corpus~\cite{ceas2008,php4life_phishing_dataset}; its spam rows are discarded, because spam is not phishing. We keep English e-mails only (share of common English words $\ge 0.12$), because Phishing Pot is multilingual while the legitimate mail is English and a detector must not separate the classes by language. Near-duplicate campaigns are collapsed before the split: each e-mail is reduced to a signature of its first 120 letters (lower-cased, letters only) and one e-mail per signature is kept, so copies of one template cannot sit in both the training and the test set. Two label giveaways are neutralised in both classes before the split: the corpus anonymiser string and four-digit years (the phishing mail is 2019--2026, the legitimate mail 2007--2008). After cleaning, 1{,}639 phishing and 14{,}865 legitimate e-mails remain. They are split 70/15/15 into training, validation and test sets, stratified by label and source (11{,}552 / 2{,}475 / 2{,}477 e-mails). The test set holds 246 phishing and 2{,}231 legitimate e-mails.
+Phishing e-mails come from Phishing Pot~\cite{peixoto_phishing_pot_2026}, a public collection of 12{,}865 real e-mails gathered by honeypots. Legitimate e-mails (label~0) come from the CEAS-08 corpus~\cite{ceas2008,php4life_phishing_dataset}; its spam rows are discarded, because spam is not phishing. We keep English e-mails only (share of common English words $\ge 0.12$), because Phishing Pot is multilingual while the legitimate mail is English and a detector must not separate the classes by language. Near-duplicate campaigns are collapsed before the split: each e-mail is reduced to a signature of its first 120 letters (lower-cased, letters only) and one e-mail per signature is kept, so e-mails that share this opening cannot sit in both the training and the test set (copies with a different opening are treated in Section~\ref{sec:method:pipeline}). Two label giveaways are neutralised in both classes before the split: the corpus anonymiser string and four-digit years (the phishing mail is 2019--2026, the legitimate mail 2007--2008). After cleaning, 1{,}639 phishing and 14{,}865 legitimate e-mails remain. They are split 70/15/15 into training, validation and test sets, stratified by label and source (11{,}552 / 2{,}475 / 2{,}477 e-mails). The test set holds 246 phishing and 2{,}231 legitimate e-mails.
 
 \subsection{Problem Formulation}
 \label{sec:method:problem}
@@ -30,12 +30,12 @@ To explain the result we use a location-shift model. Original phishing scores ar
   \Rec(X') \;=\; 1-\Phi\!\left(\frac{t-\mu-\delta}{\sigma}\right).
   \label{eq:shift}
 \end{equation}
-The shift that would cost $d$ points of recall (the break-even shift) follows by solving Eq.~\eqref{eq:shift} for $\delta$:
+The shift that would cost $d$ points of recall (the break-even shift) follows by solving Eq.~\eqref{eq:shift} for $\delta$, where $\widehat{\Rec}(X)$ is the recall given by the model, not the measured one:
 \begin{equation}
-  \delta^{*}(d) \;=\; (t-\mu)-\sigma\,\Phi^{-1}\!\bigl(1-(\Rec(X)-d)\bigr).
+  \delta^{*}(d) \;=\; (t-\mu)-\sigma\,\Phi^{-1}\!\bigl(1-(\widehat{\Rec}(X)-d)\bigr).
   \label{eq:breakeven}
 \end{equation}
-Because the original scores are not normal (Section~\ref{sec:results}), we also use an empirical form that makes no distributional assumption: we add $\delta$ to every original score and recompute Eq.~\eqref{eq:recall}. Neither model is fitted to the paraphrased recall.
+Because the original scores are not normal (Section~\ref{sec:results}), we also use an empirical form that makes no distributional assumption: we add $\delta$ to every original score and recompute Eq.~\eqref{eq:recall}. Neither form is fitted to the paraphrased recall, but both use $\delta$, which is measured on the same 97 pairs; they describe the result and are not an independent prediction.
 
 \subsection{Detector, Paraphrasing and Analyses}
 \label{sec:method:pipeline}
@@ -66,16 +66,18 @@ Fig.~\ref{fig:pipeline} shows the pipeline. The detector is TF-IDF (50{,}000 fea
 \label{fig:pipeline}
 \end{figure}
 
-\emph{Paraphrasing.} The planned paraphraser (Qwen2.5-1.5B-Instruct) could not run in our environment. Instead, 97 phishing e-mails of the test split were paraphrased by an LLM. For reproducibility we report the full generation settings: model \texttt{[FILL: exact model id]}, accessed \texttt{[FILL: YYYY-MM-DD]}, decoding \texttt{[FILL: temperature, top-p]}, \texttt{[FILL: n]} sample(s) per e-mail; the verbatim instruction was ``\texttt{[FILL: paste the exact prompt]}''.% TODO(whoever ran the paraphrasing): fill these fields; this is reviewer comment M2.
-The intent is to keep the meaning, links and addresses and to change the wording and sentence structure. The 97 original and paraphrased texts are published in the repository. The e-mails are a random sample (seed~0) of the test phishing e-mails of 160 to 900 characters; of 111 eligible e-mails, three explicit adult e-mails were skipped, leaving 108, from which 97 were drawn within our manual paraphrasing budget.% TODO(authors): confirm the reason for n=97 if not the budget (M3).
-A paraphrase is accepted if its length is 0.5 to 1.5 times the original and all links are kept; all 97 passed.
+\emph{Paraphrasing.} The planned paraphraser (Qwen2.5-1.5B-Instruct) could not run in our environment. Instead, test phishing e-mails were paraphrased by another LLM (Claude) with one instruction, recorded in our run notes as: keep the meaning, the links and the addresses; change the wording and the sentence structure. One paraphrase per e-mail is kept. The exact model version, the decoding settings and the verbatim prompt text were not recorded, so the generation step itself cannot be repeated exactly. The texts were produced between 28~October 2026 (the corpus commit) and 3~November 2026 (their first commit to our repository). They are published, so the scoring can be repeated without the model; the originals are rebuilt from the public corpora and matched by identifier.
 
-\emph{Paraphrase quality.} Because the filter does not check meaning, we also measure, for each pair, the token Jaccard and sentence BLEU (how far the wording moved) and the TF-IDF cosine (how much meaning is kept).
+\emph{Sampling.} Of the 246 test phishing e-mails, 111 have 160 to 900 characters. We drew 100 of them at random (seed~0) and skipped three explicit adult e-mails, which leaves $n=97$. A paraphrase is accepted if its length is 0.5 to 1.5 times the original and all links are kept; all 97 passed.
 
-\emph{Operating points.} Besides FPR~1\% we evaluate the stricter FPR~0.1\% and trace the full recall--FPR curve of both conditions by sweeping $\alpha$ and reading recall on the 97 pairs against the realised test FPR.
+\emph{Paraphrase similarity.} For each pair we report token Jaccard, sentence BLEU and TF-IDF cosine. All three measure shared wording. They show how far the text moved, not whether the meaning or the persuasive intent was kept.
 
-\emph{Confound and robustness.} To quantify the era/style confound we train an ``era'' classifier (2008 vs modern) with the same features and compare its ROC-AUC to the detector's. To check the split, we repeat the whole run over five stratified splits (seeds 42--46), holding the 97 pairs out of training, and report the spread of recall and $\Delta$.
+\emph{Operating points.} FPR~1\% is the planned operating point. After review we added FPR~0.1\% and the recall curve over target FPR; these are exploratory.
+
+\emph{Near-duplicates.} The signature rule misses copies with a different opening. As a check we remove every training and validation e-mail whose TF-IDF cosine to any of the 97 test e-mails is at least 0.8, retrain the detector and recompute the threshold.
+
+\emph{Split variation.} The detector is deterministic, so changing only its seed changes nothing. We therefore remove the 97 test e-mails from the corpus, split the rest five times (seeds 42--46), and for each split retrain the detector, recompute the threshold and score the same 97 pairs.
 
 \subsection{Statistics}
 \label{sec:method:stats}
-We test $H_0$ with the one-sided exact McNemar test on $b$ and $c$. When $b=0$, the one-sided 95\% upper bound of the lost share is the Clopper--Pearson bound over the e-mails detected in the original form (the only ones that can be lost). Recall is given with a 95\% Wilson interval and the shift $\delta$ with a paired bootstrap interval. Normality of the original scores is assessed with Shapiro--Wilk, Anderson--Darling and sample skewness and kurtosis. Realised FPR is tracked as a guardrail. The fixed split, library versions, all scripts and the paraphrased texts are in the public repository.\footnote{\url{https://github.com/Dias-M/ResearchMetod-MoldassanovDias-BilalSamat}}
+We test $H_0$ with the one-sided exact McNemar test on $b$ and $c$. The lost share is $b$ divided by the number of e-mails detected in the original form, the only ones that can be lost; we give its one-sided 95\% Clopper--Pearson upper bound. Recall is given with a 95\% Wilson interval and the shift $\delta$ with a paired bootstrap interval. Normality of the original scores is assessed with Shapiro--Wilk, Anderson--Darling and sample skewness and kurtosis. Realised FPR is tracked as a guardrail. The scripts, result tables and paraphrased texts are in the public repository.\footnote{\url{https://github.com/Dias-M/ResearchMetod-MoldassanovDias-BilalSamat}}
