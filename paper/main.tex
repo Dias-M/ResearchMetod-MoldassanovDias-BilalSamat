@@ -10,6 +10,7 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 \usepackage{cite}
+\usepackage{xurl}  % lets the long repository URL break inside the column
 \usepackage[hidelinks]{hyperref}
 
 \newcommand{\Rec}{\mathrm{Rec}}
@@ -28,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-Large language models (LLMs) can rewrite a phishing e-mail in fresh wording. We ask whether such paraphrasing lowers the recall of a text-based detector at a fixed false-positive rate (FPR). We build a paired experiment: the same 97 phishing e-mails are scored by one detector (TF-IDF with logistic regression) in their original and paraphrased form, and the decision threshold is fixed on original validation data. At FPR~1\% recall is 0.979 in both conditions and no e-mail is lost (one-sided 95\% upper bound over the 95 detected e-mails: 3.1\%). The effect is not zero, only hidden by a wide margin: at the stricter FPR~0.1\% the same paraphrases lower recall from 0.938 to 0.918, two of the originally detected e-mails are missed, and the gap is visible across the whole strict part of the recall--FPR curve. The mean score falls by 0.53; an empirical location-shift model reproduces the FPR~1\% recall exactly. An era classifier separates the two corpora as well as the detector itself (ROC-AUC 0.9995), which shows the margin rests on a strong era and style difference. We conclude for one classical detector and short e-mails.
+Large language models (LLMs) can rewrite a phishing e-mail in fresh wording. We ask whether such paraphrasing lowers the recall of a text-based detector at a fixed false-positive rate (FPR). We build a paired experiment: the same 97 short phishing e-mails are scored by one detector (TF-IDF with logistic regression) in their original and paraphrased form, and the decision threshold is fixed on original validation data. At FPR~1\% recall is 0.979 for both versions and no e-mail is lost (one-sided 95\% upper bound over the 95 detected e-mails: 3.1\%). At the stricter FPR~0.1\% recall is 0.938 for the originals and 0.918 for the paraphrases; three e-mails are lost and one is gained, a difference that is not statistically significant ($p=0.31$), with an upper bound of 8.3\% on the lost share. The mean detector score falls by 0.53 (95\% CI $[-0.67,-0.39]$), so paraphrasing does move the scores towards the threshold. The legitimate and phishing corpora differ in era and source, which makes the task easy and limits the conclusion to this detector, this corpus pair and short e-mails.
 \end{abstract}
 
 \begin{IEEEkeywords}
