@@ -25,7 +25,7 @@ Legitimate mail is from 2008 and phishing is modern, so the task is easy and the
 |---|---|
 | Paper (LaTeX source, PDF) | `paper/` |
 | Response to reviewers, revision table | `RESPONSE_LETTER.md`, `REVISION_TABLE.md` |
-| Defense slides (open in a browser) | `slides/defense.html` |
+| Defense slides | `slides/P682_defense_slides.pdf` |
 | Notes on the reported run | [`docs/run_notes.md`](docs/run_notes.md) |
 
 The original plan ([`docs/experiment_plan.md`](docs/experiment_plan.md)) also covered DistilBERT, a zero-shot LLM and
