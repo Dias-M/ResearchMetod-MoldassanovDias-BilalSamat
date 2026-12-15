@@ -20,6 +20,7 @@ results/*
 !results/metrics.csv
 !results/predictions.csv
 !results/summary.csv
+!results/summary.md
 
 # Data (large or licensed; rebuilt by scripts/01_download_data.py)
 data/raw/*
@@ -30,6 +31,8 @@ data/processed/*
 !data/processed/model_check_cells.csv
 !data/processed/predictions_flagged.csv
 !data/processed/paraphrases.csv
+!data/processed/revision_stats.csv
+!data/processed/final_*.csv
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
